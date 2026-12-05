@@ -1,7 +1,0 @@
-/workspace/main/hydraforge-pdk/_verify_build/CMakeFiles/test.dir
-/workspace/main/hydraforge-pdk/_verify_build/CMakeFiles/edit_cache.dir
-/workspace/main/hydraforge-pdk/_verify_build/CMakeFiles/rebuild_cache.dir
-/workspace/main/hydraforge-pdk/_verify_build/CMakeFiles/list_install_components.dir
-/workspace/main/hydraforge-pdk/_verify_build/CMakeFiles/install.dir
-/workspace/main/hydraforge-pdk/_verify_build/CMakeFiles/install/local.dir
-/workspace/main/hydraforge-pdk/_verify_build/CMakeFiles/install/strip.dir

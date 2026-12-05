@@ -48,7 +48,33 @@ if(HYDRAFORGE_PDK_BUILD_TESTS)
     add_test(NAME test_pdk_macros COMMAND test_pdk_macros)
     message(STATUS "[hydraforge_pdk] test_pdk_macros registered")
   endif()
+
+  # --- 独立仓**自有**的额外测试（extra_tests/，自带 TEST_CASE，只存在于独立仓）---
+  # ⚠️ 这两个目录（extra_tests/ examples/）**不在** sync 的清理列表里 ⇒ 同步不会覆盖它们。
+  #    改动请直接在独立仓里做（不要放回 monorepo）。
+  file(GLOB HYDRAFORGE_PDK_EXTRA_TESTS "${CMAKE_CURRENT_SOURCE_DIR}/extra_tests/test_*.cpp")
+  foreach(_pdk_extra ${HYDRAFORGE_PDK_EXTRA_TESTS})
+    get_filename_component(_pdk_name ${_pdk_extra} NAME_WE)
+    add_executable(${_pdk_name} ${_pdk_extra} tests/catch_amalgamated.cpp)
+    target_link_libraries(${_pdk_name} PRIVATE hydraforge_pdk)
+    target_include_directories(${_pdk_name} PRIVATE tests extra_tests)
+    target_compile_definitions(${_pdk_name} PRIVATE
+      CATCH_CONFIG_ENABLE_ALL_STRINGMAKERS=1
+      HYDRAFORGE_PDK_STANDALONE=1
+    )
+    add_test(NAME ${_pdk_name} COMMAND ${_pdk_name})
+    message(STATUS "[hydraforge_pdk] extra test registered: ${_pdk_name}")
+  endforeach()
 endif()
+
+# --- 独立仓**自有**的示例程序（examples/，自带 main，只编译不运行）---
+file(GLOB HYDRAFORGE_PDK_EXAMPLES "${CMAKE_CURRENT_SOURCE_DIR}/examples/*.cpp")
+foreach(_pdk_example ${HYDRAFORGE_PDK_EXAMPLES})
+  get_filename_component(_pdk_name ${_pdk_example} NAME_WE)
+  add_executable(${_pdk_name} ${_pdk_example})
+  target_link_libraries(${_pdk_name} PRIVATE hydraforge_pdk)
+  message(STATUS "[hydraforge_pdk] example registered: ${_pdk_name}")
+endforeach()
 
 # --- 安装规则 (Phase 2 后续) ---
 include(GNUInstallDirs)

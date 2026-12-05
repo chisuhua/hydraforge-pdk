@@ -16,6 +16,17 @@ periodically synced to this standalone repo for external consumers.
 
 See ADR-0021 §7 in HydraForge monorepo for full rationale.
 
+### 本仓自有内容（同步不覆盖）
+
+| 目录 | 内容 | 由谁维护 |
+|------|------|----------|
+| `tests/` | `test_pdk_macros_standalone.cpp` | **monorepo**（`tests/pdk/`，每次同步覆盖） |
+| `extra_tests/` | 本仓额外的 catch 测试（`test_*.cpp` 自动发现 + 注册 CTest） | **本仓**（同步不覆盖） |
+| `examples/` | 本仓示例程序（自带 `main`，编译后**会被执行**，须非交互、退出码 0） | **本仓**（同步不覆盖） |
+
+`scripts/sync-pdk.sh` 的验证步骤会：构建全部目标 → 跑 `ctest`（含 `extra_tests/`）→ 逐个执行 `examples/`。
+所以「本仓自有内容」也是**每次同步都被验证**的，不会 bit-rot。
+
 ## Overview
 
 PDK provides a **standardized development toolkit** for HydraForge domain plugin authors, reducing boilerplate from ~20 lines to ~5 lines per tool:

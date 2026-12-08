@@ -32,7 +32,10 @@ struct TurnRequest {
   /// ⚠️ MUST 用 `optional` 而非裸值：裸值没有「未设置」态 ⇒ 会被迫给一个默认级别
   /// ⇒ 每次请求都带级别 ⇒ 改变既有请求体，且可能撞上 provider 侧的
   /// 「该模型不支持此级别」可读拒绝（#45 的裁剪语义）。
-  /// 空 = 沿用 provider 侧配置（`llm_config.json`）；有值 = 本次请求**显式指定**。
+  /// 空 = **不请求**（不下发任何思考字段）；有值 = 本次请求**显式指定**。
+  /// ⚠️ **空 ≠ 「沿用 provider 侧配置」**：本仓 provider 侧**没有** thinking_level 的
+  ///    配置路径（`config_.thinking_level` 零读点、`llm_config.json` 无该键）
+  ///    ⇒ 「空」就是**完全不请求**。（此契约在 `PDK_CONTRACT_DEPS` 里 ⇒ 已发布到独立仓。）
   std::optional<ThinkingLevel> thinking_level;
 };
 

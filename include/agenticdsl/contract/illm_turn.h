@@ -34,7 +34,7 @@ struct TurnRequest {
   /// 「该模型不支持此级别」可读拒绝（#45 的裁剪语义）。
   /// 空 = **不请求**（不下发任何思考字段）；有值 = 本次请求**显式指定**。
   /// ⚠️ **空 ≠ 「沿用 provider 侧配置」**：本仓 provider 侧**没有** thinking_level 的
-  ///    配置路径（`config_.thinking_level` 零读点、`llm_config.json` 无该键）
+  ///    配置来源（`config_.thinking_level` 零读点、provider 配置文件亦无该键）
   ///    ⇒ 「空」就是**完全不请求**。（此契约在 `PDK_CONTRACT_DEPS` 里 ⇒ 已发布到独立仓。）
   std::optional<ThinkingLevel> thinking_level;
 };

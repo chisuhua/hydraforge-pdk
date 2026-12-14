@@ -44,7 +44,7 @@ enum class AgentLoopType {
 #define DEFINE_AGENT(name, loop_type)                                                  \
   static_assert(loop_type == ::hydraforge::pdk::AgentLoopType::React,                  \
                 "DEFINE_AGENT MVP only supports AgentLoopType::React. "                 \
-                "PlanExecute / ForkJoin are Phase 2 TODO (see ADR-0021 §3.2).");       \
+                "PlanExecute / ForkJoin are Phase 2 TODO(ADR-0021).");                    \
   class name##Agent {                                                                  \
    public:                                                                             \
     name##Agent(std::unique_ptr<agenticdsl::DSLEngine> engine,                         \

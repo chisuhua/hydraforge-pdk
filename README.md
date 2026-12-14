@@ -34,7 +34,7 @@ PDK provides a **standardized development toolkit** for HydraForge domain plugin
 | Component | Purpose | Status |
 |-----------|---------|--------|
 | `DECLARE_TOOL` macro | Tool registration scaffold (Schema + permissions + error handling) | ✅ MVP |
-| `DEFINE_AGENT` macro | Agent loop template (React MVP; PlanExecute/ForkJoin TODO) | ✅ MVP (React) |
+| `DEFINE_AGENT` macro | Agent loop template (React MVP; PlanExecute/ForkJoin TODO(ADR-0021)) | ✅ MVP (React) |
 | `SafeExec` wrapper | Sandbox execution (timeout + exception; no fork/seccomp) | ✅ MVP |
 | `ToolSpec` / `ToolParam` / `ToolPermissions` | Tool metadata structures | ✅ MVP |
 | `FakeStateStore` / `StubLLM` / `MockSandbox` | Test doubles | 🔜 Phase 2 |

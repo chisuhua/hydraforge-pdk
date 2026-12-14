@@ -15,6 +15,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # --- PDK INTERFACE 库 (header-only) ---
 add_library(hydraforge_pdk INTERFACE)
 add_library(hydraforge::pdk ALIAS hydraforge_pdk)
+# 导出名: 让下游拿到 `hydraforge::pdk`（而不是 hydraforge::hydraforge_pdk）
+set_target_properties(hydraforge_pdk PROPERTIES EXPORT_NAME pdk)
 
 target_include_directories(hydraforge_pdk INTERFACE
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -24,8 +26,12 @@ target_include_directories(hydraforge_pdk INTERFACE
 target_compile_features(hydraforge_pdk INTERFACE cxx_std_23)
 
 # nlohmann_json 依赖 (bundled, 独立仓库版本)
+# ⚠️ 必须用 BUILD_INTERFACE 包裹: 裸绝对源码路径在 install(EXPORT) 生成时会被
+#    CMake 判为 "prefixed in the source directory" 而 generate 失败。
+#    安装面走 install(DIRECTORY ...) 把 nlohmann 放进 <prefix>/include ⇒ INSTALL_INTERFACE:include 已覆盖。
 target_include_directories(hydraforge_pdk INTERFACE
-  ${CMAKE_CURRENT_SOURCE_DIR}/external/nlohmann_json/single_include
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/external/nlohmann_json/single_include>
+  $<INSTALL_INTERFACE:include>
 )
 
 # --- 测试 (独立仓库验证) ---
@@ -76,7 +82,35 @@ foreach(_pdk_example ${HYDRAFORGE_PDK_EXAMPLES})
   message(STATUS "[hydraforge_pdk] example registered: ${_pdk_name}")
 endforeach()
 
-# --- 安装规则 (Phase 2 后续) ---
+# --- 安装规则 + find_package 支持 (2026-12-14: 让下游 `find_package(hydraforge_pdk)` 真正可用) ---
+include(CMakePackageConfigHelpers)
 include(GNUInstallDirs)
+
+set(HYDRAFORGE_PDK_CMAKE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/hydraforge_pdk")
+
 install(TARGETS hydraforge_pdk EXPORT hydraforge_pdkTargets)
 install(DIRECTORY include/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+# bundled nlohmann 随包分发 ⇒ 下游零额外依赖
+install(DIRECTORY external/nlohmann_json/single_include/
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+
+install(EXPORT hydraforge_pdkTargets
+        FILE hydraforge_pdkTargets.cmake
+        NAMESPACE hydraforge::
+        DESTINATION ${HYDRAFORGE_PDK_CMAKE_DIR})
+
+write_basic_package_version_file(
+  "${CMAKE_CURRENT_BINARY_DIR}/hydraforge_pdkConfigVersion.cmake"
+  VERSION ${PROJECT_VERSION}
+  COMPATIBILITY SameMajorVersion)
+
+# Config 本体: PDK 是 header-only + bundled nlohmann ⇒ 无外部依赖, 不需要 find_dependency。
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/hydraforge_pdkConfig.cmake"
+"include(CMakeFindDependencyMacro)\n"
+"include(\"\${CMAKE_CURRENT_LIST_DIR}/hydraforge_pdkTargets.cmake\")\n"
+"set(hydraforge_pdk_VERSION \"${PROJECT_VERSION}\")\n")
+
+install(FILES
+  "${CMAKE_CURRENT_BINARY_DIR}/hydraforge_pdkConfig.cmake"
+  "${CMAKE_CURRENT_BINARY_DIR}/hydraforge_pdkConfigVersion.cmake"
+  DESTINATION ${HYDRAFORGE_PDK_CMAKE_DIR})

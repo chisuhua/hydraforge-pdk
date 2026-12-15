@@ -92,12 +92,19 @@ hydraforge-pdk/
 ├── CMakeLists.txt                 # INTERFACE library (header-only)
 ├── README.md                      # This file
 ├── include/
-│   └── hydraforge/
-│       └── pdk/
-│           ├── pdk.h              # Unified entry
-│           ├── tool_macros.h      # DECLARE_TOOL
-│           ├── agent_macros.h     # DEFINE_AGENT
-│           └── safe_exec.h        # SafeExec
+│   ├── hydraforge/pdk/            # standalone 入口头（**改写版**，见下「入口头差异」）
+│   │   ├── pdk.h                  # Unified entry
+│   │   ├── tool_macros.h          # DECLARE_TOOL
+│   │   ├── agent_macros.h         # DEFINE_AGENT（standalone 改写版：stub 化）
+│   │   └── safe_exec.h            # SafeExec
+│   ├── agenticdsl/
+│   │   ├── contract/              # 17 个 contract 头 + bus_event / icommand_registry
+│   │   ├── pdk/command_macros.h   # CommandSpec
+│   │   └── types/                 # execution_trace / reward_signal
+│   ├── common/llm/                # llm_tool / llm_types / llm_config（contract 面的 src/ 依赖）
+│   ├── common/policy/             # execution_policy.h
+│   ├── core/types/                # tool_result.h（已 header-only 内联）
+│   └── tools/                     # schema_generation.h
 ├── external/
 │   └── nlohmann_json/             # Bundled header
 └── tests/
@@ -105,9 +112,30 @@ hydraforge-pdk/
     └── test_pdk_macros_standalone.cpp
 ```
 
+### 入口头差异（**显式化**，2026-12-15）
+
+⚠️ **standalone 的入口头是 monorepo 入口头的子集** —— 两者**不是同一份文件**：
+
+| 头 | monorepo | standalone | 说明 |
+|---|---|---|---|
+| `pdk.h` | 引用 **4** 个子头（含 `model_router.h`） | 引用 **3** 个子头 | `model_router.h` **不在 contract 面** ⇒ 不发布 ⇒ standalone 入口不含它 |
+| `agent_macros.h` | monorepo 原版（含 `agent_loops/*`） | **standalone 改写版**（前向声明 + minimal stubs，由 `sync-pdk.sh` 生成） | monorepo 版依赖 `core/engine.h` 等内部头 ⇒ 不可直接发布 |
+| `tool_macros.h` / `safe_exec.h` | 原版 | 原版（逐字复制） | 一致 |
+
+⇒ **消费方按「contract 面（`agenticdsl/contract/**`）」编程**，不要假设 `pdk.h` 拉进来的东西
+在两个仓里等价；需要 `model_router.h` 等 monorepo 专属面 ⇒ 用 monorepo 的 vendored PDK。
+
+### 已发布面的自洽性（守卫）
+
+- `agenticdsl/contract/**` 的 **17 个头**在「只给安装树 include」的条件下**逐个可编译**
+  （`scripts/verify_pdk_contract_face.sh`，ctest `housekeeping_pdk_contract_face`）。
+- 发布面与独立仓实际内容**双向一致**（ctest `housekeeping_pdk_closure`：
+  `tools/check_pdk_closure.py` ⇒ J1 发布面纯净化 + J2 双向闭包）。
+
 ## Migration from Monorepo
 
-The monorepo `HydraForge` (https://github.com/chisuhua/HydraForge) also vendors PDK at `include/agenticdsl/pdk/` and `pdk/`. The two paths are **API-compatible** — switching to standalone is a CMake change only:
+The monorepo `HydraForge` (https://github.com/chisuhua/HydraForge) also vendors PDK at `include/agenticdsl/pdk/` and `pdk/`. The two paths are **API-compatible for the contract face** — switching to standalone is a CMake change only
+(⚠️ 入口头的差异见上「入口头差异」):
 
 **Monorepo** (vendored PDK):
 ```cmake

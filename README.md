@@ -146,7 +146,7 @@ target_link_libraries(my_plugin PRIVATE hydraforge_pdk)
 
 **Standalone** (this repo):
 ```cmake
-find_package(hydraforge_pdk 0.2 REQUIRED)
+find_package(hydraforge_pdk 0.3 REQUIRED)
 target_link_libraries(my_plugin PRIVATE hydraforge::pdk)
 ```
 

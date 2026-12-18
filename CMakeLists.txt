@@ -5,7 +5,7 @@
 # 作者: AgenticDSL Phase 1 Sprint 4 (T4b)
 
 cmake_minimum_required(VERSION 3.20)
-project(hydraforge_pdk VERSION 0.2.0 LANGUAGES CXX)
+project(hydraforge_pdk VERSION 0.3.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
